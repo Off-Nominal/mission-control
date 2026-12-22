@@ -5,6 +5,7 @@ import {
   TimestampStyles,
   GuildScheduledEventStatus,
 } from "discord.js";
+import { getRllSpecialEventIdFromEvent } from "../helpers/getRllId";
 
 export default function createEventAnnouncementEmbed(
   event: GuildScheduledEvent<GuildScheduledEventStatus.Scheduled>,
@@ -30,7 +31,11 @@ export default function createEventAnnouncementEmbed(
     },
     fields: [
       {
-        name: "Discord Event Date/Time (15 mins before T-0)",
+        // Special events have no liftoff, so they start at their listed time
+        name:
+          getRllSpecialEventIdFromEvent(event) === null
+            ? "Discord Event Date/Time (15 mins before T-0)"
+            : "Discord Event Date/Time",
         value: `${time(
           event.scheduledStartAt || new Date(0),
           TimestampStyles.LongDateTime

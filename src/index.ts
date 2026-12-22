@@ -29,6 +29,7 @@ import Poll from "./services/poll";
 import MarsTime from "./services/mars-time";
 import CelebrateMembership from "./services/celebrate-membership";
 import LaunchEvents from "./services/launch-events";
+import SpecialEvents from "./services/special-events";
 import EventNotifications from "./services/event-notifications";
 import StreamHost from "./services/stream-host";
 import CreateEventForumPost from "./services/create-event-forum-post";
@@ -51,6 +52,7 @@ const services = [
   SendHelp,
   SetDiscordClientPresence,
   Shunt,
+  SpecialEvents,
   StreamHost,
   ThreadDigest,
   TranslateTemperature,
