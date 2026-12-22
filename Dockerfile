@@ -26,6 +26,11 @@ RUN pnpm run build \
 
 FROM node:${NODE_VERSION}-bookworm-slim AS runtime
 
+# Coolify's HTTP health check runs curl inside the container.
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends ca-certificates curl \
+  && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /app
 ENV NODE_ENV=production
 

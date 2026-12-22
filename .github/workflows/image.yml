@@ -1,8 +1,8 @@
 # Builds the production image on Blacksmith and publishes it to GHCR.
 # Coolify should pull ghcr.io/<owner>/mission-control:main.
 # It should not build this repository on the VPS.
-# Set the COOLIFY_WEBHOOK secret to the app's deploy webhook to redeploy
-# after a push to main.
+# To redeploy after a push to main, set two secrets: COOLIFY_WEBHOOK (the app's
+# deploy webhook) and COOLIFY_TOKEN (a Coolify API token with Deploy permission).
 
 name: Container image
 
@@ -72,12 +72,18 @@ jobs:
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         env:
           COOLIFY_WEBHOOK: ${{ secrets.COOLIFY_WEBHOOK }}
+          COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
         run: |
           if [ -z "$COOLIFY_WEBHOOK" ]; then
             echo "COOLIFY_WEBHOOK is not set. The image was published. Redeploy that image from Coolify, or add this secret to do it from here."
             exit 0
           fi
-          if ! curl --fail --silent --show-error --output /dev/null --max-time 60 "$COOLIFY_WEBHOOK"; then
+          if [ -z "$COOLIFY_TOKEN" ]; then
+            echo "COOLIFY_WEBHOOK is set but COOLIFY_TOKEN is not. Coolify requires an API token with Deploy permission."
+            exit 1
+          fi
+          if ! curl --fail --silent --show-error --output /dev/null --max-time 60 \
+            --request POST --header "Authorization: Bearer $COOLIFY_TOKEN" "$COOLIFY_WEBHOOK"; then
             echo "Coolify did not accept the deploy webhook."
             exit 1
           fi
