@@ -1,4 +1,5 @@
-import { RLLEntity, RLLWatcher, rllc } from "rocket-launch-live-client";
+import { RLLEntity, rllc } from "rocket-launch-live-client";
+import { RLLWatcher, watch } from "rocket-launch-live-client/watcher";
 import { parseCommands } from "../../helpers/parseCommands";
 import bootLogger from "../../logger";
 import { LogStatus } from "../../logger/Logger";
@@ -16,7 +17,7 @@ export default function LaunchEvents({
     const launchClient = rllc(mcconfig.providers.rll.key || "");
     bootLogger.addLog(LogStatus.SUCCESS, "RLLC Client initialized.");
     bootLogger.logItemSuccess("rllClient");
-    rllWatcher = launchClient.watch();
+    rllWatcher = watch(launchClient);
   } catch (err) {
     bootLogger.addLog(LogStatus.FAILURE, "RLLC Client failed to initialize.");
     console.error(err);

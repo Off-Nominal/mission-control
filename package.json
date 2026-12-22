@@ -49,7 +49,7 @@
     "morgan": "^1.12.1",
     "node-schedule": "^2.1.1",
     "pg": "^8.7.1",
-    "rocket-launch-live-client": "^1.0.3",
+    "rocket-launch-live-client": "^2.1.0",
     "string-strip-html": "^8.2.9"
   },
   "devDependencies": {
@@ -63,7 +63,7 @@
     "db-migrate-pg": "^1.2.2",
     "nodemon": "^3.0.1",
     "ts-node": "^10.9.1",
-    "typescript": "^5.3.2",
+    "typescript": "^5.9.3",
     "vitest": "^5.1.0"
   },
   "packageManager": "pnpm@10.34.7",

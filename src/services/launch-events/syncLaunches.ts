@@ -160,12 +160,11 @@ export async function syncEvents(
     if (event.status !== GuildScheduledEventStatus.Scheduled) continue;
 
     // Ignore non-RLL event
-    if (!event.description) continue;
-    const rllId = event.description.match(new RegExp(/(?<=\[)(.*?)(?=\])/gm));
-    if (!rllId?.length) continue;
+    const rllId = getRllIdFromEvent(event);
+    if (rllId === null) continue;
 
     // Fetch the launch referenced in the event
-    const launch = launches.get(parseInt(rllId[0]));
+    const launch = launches.get(rllId);
 
     // This event is no longer on the API, delete it
     if (!launch) {
