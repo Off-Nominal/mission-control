@@ -12,6 +12,8 @@ import {
 
 import { sanityClient, sanityImageUrlBuilder } from "../../providers/sanity";
 import { RLLEntity } from "rocket-launch-live-client";
+import { createRllIdTag } from "../../helpers/getRllId";
+import { getStreamUrl } from "../../helpers/getStreamUrl";
 
 export const getLaunchDate = (launch: RLLEntity.Launch): null | Date => {
   if (launch.t0) {
@@ -34,26 +36,15 @@ const generateDescription = (
     launchDate,
     TimestampStyles.LongDateTime
   )}, ${time(launchDate, TimestampStyles.RelativeTime)}`;
-  const idString = `\n\nrllId=[${launch.id.toString()}]\n\nData provided by RocketLaunch.live`;
+  const idString = `\n\n${createRllIdTag(launch.id)}\n\nData provided by RocketLaunch.live`;
   const creditString = credit ? `\n\nEvent banner courtesy of ${credit}` : "";
   return launch.launch_description + infoString + idString + creditString;
 };
 
-const getStreamUrl = (launch: RLLEntity.Launch): string => {
-  const streamMedia = launch.media?.find(
-    (media) => media.ldfeatured || media.featured
+const getLaunchStreamUrl = (launch: RLLEntity.Launch): string =>
+  getStreamUrl(
+    launch.media?.find((media) => media.ldfeatured || media.featured)
   );
-
-  if (streamMedia?.youtube_vidid) {
-    return `https://www.youtube.com/watch?v=${streamMedia.youtube_vidid}`;
-  }
-
-  if (streamMedia?.media_url) {
-    return streamMedia.media_url;
-  }
-
-  return "Unavailable";
-};
 
 const generateScheduledStartTime = (winOpen: Date): Date =>
   sub(winOpen, { minutes: 15 });
@@ -85,7 +76,7 @@ export const generateEventCreateOptionsFromLaunch = (
       launchDate,
       banner ? banner.credit : null
     ),
-    entityMetadata: { location: getStreamUrl(launch) },
+    entityMetadata: { location: getLaunchStreamUrl(launch) },
   };
 
   if (banner) {
@@ -112,7 +103,7 @@ export const generateEventEditOptionsFromLaunch = (
   const newData: EditOptions = {};
 
   // Location
-  const url = getStreamUrl(launch);
+  const url = getLaunchStreamUrl(launch);
   if (event.entityMetadata?.location !== url) {
     newData.entityMetadata = { location: url };
   }

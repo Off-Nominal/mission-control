@@ -12,7 +12,12 @@ import {
 } from "discord.js";
 import { EventWindow } from "../../actions/monitor-events";
 import { ContentListener } from "../../providers/rss-providers/ContentListener";
-import { getRllIdFromEvent, getRllIdFromText } from "../../helpers/getRllId";
+import {
+  getRllIdFromEvent,
+  getRllIdFromText,
+  getRllSpecialEventIdFromEvent,
+  getRllSpecialEventIdFromText,
+} from "../../helpers/getRllId";
 import { LogInitiator, LogStatus, Logger } from "../../logger/Logger";
 import createEventAnnouncementEmbed from "../../actions/create-event-announcement-embed";
 
@@ -27,15 +32,17 @@ export const fetchExistingPost = async (
   channel: ForumChannel | MediaChannel
 ): Promise<ThreadChannel | undefined> => {
   const rllId = getRllIdFromEvent(event);
+  const specialEventId = getRllSpecialEventIdFromEvent(event);
 
   for (const thread of channel.threads.cache.values()) {
     const firstMessage = await thread.fetchStarterMessage();
-    const threadRllId = getRllIdFromText(firstMessage?.content || "");
+    const threadContent = firstMessage?.content || "";
 
     if (
       thread.name === event.name &&
       thread.ownerId === event.client.user.id &&
-      rllId === threadRllId
+      rllId === getRllIdFromText(threadContent) &&
+      specialEventId === getRllSpecialEventIdFromText(threadContent)
     ) {
       return thread;
     }
