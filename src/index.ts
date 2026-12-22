@@ -9,6 +9,7 @@ import { providers } from "./providers";
 import { initDiscordBootStatus, setFoundationBootStatus } from "./helpers/discord-boot-status";
 import { BootPhaseError, runBootSequence } from "./boot/run-boot-sequence";
 import { discordPhase, foundationPhase } from "./boot/phases";
+import { registerShutdown } from "./boot/shutdown";
 
 // Services
 import SetDiscordClientPresence from "./services/set-discord-client-presence";
@@ -62,6 +63,16 @@ const services = [
 ];
 
 async function main(): Promise<void> {
+  // Registered before boot so a deploy can stop a container that is still starting.
+  registerShutdown({
+    clients: [
+      { name: "ndb2", destroy: () => providers.ndb2Bot.destroy() },
+      { name: "helper", destroy: () => providers.helperBot.destroy() },
+      { name: "content", destroy: () => providers.contentBot.destroy() },
+      { name: "events", destroy: () => providers.eventsBot.destroy() },
+    ],
+  });
+
   bootLogger.addLog(LogStatus.INFO, "Mission Control in Startup...");
   initDiscordBootStatus();
   setFoundationBootStatus("running");
